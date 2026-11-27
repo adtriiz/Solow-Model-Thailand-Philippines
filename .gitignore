@@ -1,0 +1,15 @@
+# macOS and editor temporary files
+.DS_Store
+._*
+*.asv
+*.m~
+*.swp
+*~
+
+# Reproducible MATLAB output
+PartB/outputs/
+
+# Local credentials and environment settings
+.env
+.env.*
+!.env.example
