@@ -8,6 +8,22 @@
 clc
 clear
 
+% Keep plots readable even when MATLAB uses a dark desktop theme.
+set(groot, 'defaultFigureColor','w', 'defaultAxesColor','w', ...
+    'defaultAxesXColor',[0.15 0.15 0.15], ...
+    'defaultAxesYColor',[0.15 0.15 0.15], ...
+    'defaultAxesZColor',[0.15 0.15 0.15], ...
+    'defaultAxesGridColor',[0.15 0.15 0.15], ...
+    'defaultAxesMinorGridColor',[0.15 0.15 0.15], ...
+    'defaultTextColor',[0.15 0.15 0.15], ...
+    'defaultLegendColor','w', 'defaultLegendTextColor',[0.15 0.15 0.15], ...
+    'defaultColorbarColor',[0.15 0.15 0.15]);
+% Standard light-background line colours (explicit plot colours still apply).
+set(groot, 'defaultAxesColorOrder', ...
+    [0 0.4470 0.7410; 0.8500 0.3250 0.0980; 0.9290 0.6940 0.1250; ...
+     0.4940 0.1840 0.5560; 0.4660 0.6740 0.1880; ...
+     0.3010 0.7450 0.9330; 0.6350 0.0780 0.1840]);
+
 %+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 %       THIS CODE SOLVES THE SOLOW MODEL IN TRANSITIONAL DYNAMICS
 %+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -23,14 +39,21 @@ clear
 % DATA ON... sample of 50 periods
 
 script_folder = fileparts(mfilename('fullpath'));
-DATA = readmatrix(fullfile(script_folder,'data_pwt_csv.csv'));
+data_folder = fullfile(script_folder,'data');
+output_folder = fullfile(script_folder,'outputs');
+if ~isfolder(output_folder), mkdir(output_folder); end
+DATA = readmatrix(fullfile(data_folder,'data_pwt_csv.csv'));
+% Save figures and tables for teammates who do not run MATLAB.
+save_outputs = true;
 
 country_ids = [152, 191];
 country_names = ["Philippines", "Thailand"];
+country_codes = ["PHL", "THA"];
 RESULTS = struct();
 
 for country_index = 1:numel(country_ids)
 country_name = country_names(country_index);
+country_code = country_codes(country_index);
 fprintf('\n===== %s =====\n',char(country_name));
 
 %==========================================================================
@@ -177,6 +200,9 @@ plot(year(1:T_SAMPLE),norm_y(1:T_SAMPLE), year(1:T_SAMPLE),norm_ky(1:T_SAMPLE), 
 legend('$y_t$','$k_t/y_t$','$A_t$','$h_t$')
 set(gca,'FontSize',18) 
 grid('on')
+if save_outputs
+    exportgraphics(gcf,fullfile(output_folder,country_code + "_A1_growth_accounting.png"),'Resolution',180,'BackgroundColor','white');
+end
 
 
 %==========================================================================
@@ -362,6 +388,9 @@ plot(year(1:PLOT_END),irate_2(1:PLOT_END),'b', year(1:PLOT_END),irate_3(1:PLOT_E
 legend('inv rate (optimistic)','inv rate (pessimistic)','inv rate (business as usual)')
 set(gca,'FontSize',18) 
 grid('on')
+if save_outputs
+    exportgraphics(gcf,fullfile(output_folder,country_code + "_A2_investment_scenarios.png"),'Resolution',180,'BackgroundColor','white');
+end
 
 %TFP GROWTH
 figure('Name',char(country_name + " - TFP growth scenarios"))
@@ -370,6 +399,9 @@ plot(year(1:PLOT_END),g_A_2(1:PLOT_END),'b',year(1:PLOT_END),g_A_3(1:PLOT_END),'
 legend('$g_A$ (optimistic)','$g_A$ (pessimistic)','$g_A$ (business as usual)')
 set(gca,'FontSize',18) 
 grid('on')
+if save_outputs
+    exportgraphics(gcf,fullfile(output_folder,country_code + "_A3_TFP_scenarios.png"),'Resolution',180,'BackgroundColor','white');
+end
 
 
 %==========================================================================
@@ -468,10 +500,13 @@ end
 %CONVERGENCE TO STEADY STATE
 figure('Name',char(country_name + " - Convergence to steady state"))
 title(country_name + " - Convergence to steady state"); hold on
-plot(year,khat_1,year,khat_2,year,khat_3)
+plot(year,khat_1,year,khat_2,year,khat_3,'LineWidth',2)
 yline(k_hat_star_1);
 yline(k_hat_star_2);
 yline(k_hat_star_3);
+if save_outputs
+    exportgraphics(gcf,fullfile(output_folder,country_code + "_A4_convergence.png"),'Resolution',180,'BackgroundColor','white');
+end
 
 %OUTPUT PER WORKER
 log_y1 = log(YY_1);
@@ -484,6 +519,9 @@ plot(year(1:PLOT_END),log_y2(1:PLOT_END),'b',year(1:PLOT_END),log_y3(1:PLOT_END)
 grid('on')
 legend('GDP per worker (optimistic)','GDP per worker (pessimistic)','GDP per worker  (business as usual)')
 set(gca,'FontSize',18) 
+if save_outputs
+    exportgraphics(gcf,fullfile(output_folder,country_code + "_A5_output_scenarios.png"),'Resolution',180,'BackgroundColor','white');
+end
 
 %AVERAGE GROWTH
 d_YY_1 = zeros(WORLD_END,1);
@@ -537,4 +575,14 @@ RESULTS.(char(country_name)).h = [h_1,h_2,h_3];
 RESULTS.(char(country_name)).khat = [khat_1,khat_2,khat_3];
 RESULTS.(char(country_name)).khat_star = [k_hat_star_1,k_hat_star_2,k_hat_star_3];
 RESULTS.(char(country_name)).investment_rate = [irate_1,irate_2,irate_3];
+if save_outputs
+    writetable(GROWTH_ACCOUNTING,fullfile(output_folder,country_code + "_growth_accounting.csv"));
+    writetable(GROWTH_ACCOUNTING_SCE,fullfile(output_folder,country_code + "_scenario_summary.csv"));
+    writetable(RESULTS.(char(country_name)).history, ...
+        fullfile(output_folder,country_code + "_historical_series.csv"));
+    forecast_table = table(year(FORECAST_INDEX),YY_1(FORECAST_INDEX), ...
+        YY_2(FORECAST_INDEX),YY_3(FORECAST_INDEX), ...
+        'VariableNames',{'Year','GDP_Baseline','GDP_Optimistic','GDP_Pessimistic'});
+    writetable(forecast_table,fullfile(output_folder,country_code + "_forecast_series.csv"));
+end
 end % country loop

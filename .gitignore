@@ -6,9 +6,6 @@
 *.swp
 *~
 
-# Reproducible MATLAB output
-PartB/outputs/
-
 # Local credentials and environment settings
 .env
 .env.*

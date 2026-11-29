@@ -3,6 +3,22 @@
 clc
 clear
 
+% Keep plots readable even when MATLAB uses a dark desktop theme.
+set(groot, 'defaultFigureColor','w', 'defaultAxesColor','w', ...
+    'defaultAxesXColor',[0.15 0.15 0.15], ...
+    'defaultAxesYColor',[0.15 0.15 0.15], ...
+    'defaultAxesZColor',[0.15 0.15 0.15], ...
+    'defaultAxesGridColor',[0.15 0.15 0.15], ...
+    'defaultAxesMinorGridColor',[0.15 0.15 0.15], ...
+    'defaultTextColor',[0.15 0.15 0.15], ...
+    'defaultLegendColor','w', 'defaultLegendTextColor',[0.15 0.15 0.15], ...
+    'defaultColorbarColor',[0.15 0.15 0.15]);
+% Standard light-background line colours (explicit plot colours still apply).
+set(groot, 'defaultAxesColorOrder', ...
+    [0 0.4470 0.7410; 0.8500 0.3250 0.0980; 0.9290 0.6940 0.1250; ...
+     0.4940 0.1840 0.5560; 0.4660 0.6740 0.1880; ...
+     0.3010 0.7450 0.9330; 0.6350 0.0780 0.1840]);
+
 %+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 %       THIS CODE SOLVES THE SOLOW MODEL IN TRANSITIONAL DYNAMICS
 %+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -19,7 +35,7 @@ clear
 
 %DATA = readmatrix('usa_pwt.csv');
 
-DATA = readmatrix('data_pwt_csv.csv');
+DATA = readmatrix(fullfile(fileparts(mfilename('fullpath')),'data','data_pwt_csv.csv'));
 
 %==========================================================================
 % PICK YOUR COUNTRY
@@ -425,7 +441,7 @@ end
 
 %CONVERGENCE TO STEADY STATE
 figure()
-plot(year,khat_1,year,khat_2,year,khat_3)
+plot(year,khat_1,year,khat_2,year,khat_3, 'LineWidth',2)
 yline(k_hat_star_1);
 yline(k_hat_star_2);
 yline(k_hat_star_3);
