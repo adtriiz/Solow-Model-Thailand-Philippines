@@ -1,5 +1,5 @@
 % Part A: Philippines and Thailand, merged from the existing Solow files.
-% Original equations, section order, parameters and sub-periods retained.
+% Original equations, section order and parameters retained; periods are editable.
 % Philippines_Solow.m is a saved workspace dump, so recompute its series
 % from the same CSV using country ID 152 instead of loading a missing MAT file.
 % Run this script; both countries are retained in RESULTS.
@@ -49,6 +49,26 @@ save_outputs = true;
 country_ids = [152, 191];
 country_names = ["Philippines", "Thailand"];
 country_codes = ["PHL", "THA"];
+
+% GROWTH-ACCOUNTING PERIODS: edit each country's list independently.
+% Each row is [startYear endYear]; add or remove rows as needed.
+% Include the full-sample row if you want it in the table.
+periods.THA = [1970 2019;
+               1970 1986;
+               1986 1996;
+               1996 1998;
+               1998 2008;
+               2008 2009;
+               2009 2019];
+periods.PHL = [1970 2019;
+               1970 1980;
+               1980 1992;
+               1992 1996;
+               1996 1998;
+               1998 2008;
+               2008 2009;
+               2009 2019];
+
 RESULTS = struct();
 
 for country_index = 1:numel(country_ids)
@@ -225,78 +245,35 @@ for t=2:T_SAMPLE
     d_A_term(t)   = log(A(t)) - log(A(t-1)) ;
 end
 
-%COMPUTE MEANS (period 1970-2019)
-% The change labelled t is growth from t-1 to t. Thus 1970-1980 uses
-% changes labelled 1971,...,1980 (10 changes), not 1970,...,1980.
-idx_all   = year_sample > 1970 & year_sample <= 2019;
-idx_70_80 = year_sample > 1970 & year_sample <= 1980;
-idx_80_95 = year_sample > 1980 & year_sample <= 1995;
-idx_95_05 = year_sample > 1995 & year_sample <= 2005;
-idx_05_19 = year_sample > 2005 & year_sample <= 2019;
+% COMPUTE MEANS FOR THIS COUNTRY'S CHOSEN PERIODS
+country_periods = periods.(char(country_code));
+assert(isnumeric(country_periods) && ismatrix(country_periods) ...
+    && ~isempty(country_periods) && size(country_periods,2) == 2 ...
+    && all(isfinite(country_periods(:))) ...
+    && all(country_periods(:) == fix(country_periods(:))), ...
+    'Each country needs a nonempty two-column list of integer years.');
+assert(all(country_periods(:,1) >= year_sample(1)) ...
+    && all(country_periods(:,2) <= year_sample(end)) ...
+    && all(country_periods(:,1) < country_periods(:,2)), ...
+    'Periods must lie within the observed sample, with start year < end year.');
 
-%NOTE: THE PARTICULAR PERIODS ARE SPECIFIC OF THE COUNTRY. READ ABOUT
-% THE COUNTRY YOU CHOOSE AND SEE IF IT MAKES SENSE TO BREAK DOWN BY
-% SUB-PERIODS. BY DEFAULT, YOU CAN SIMPLY TRY BY DECADES
+n_periods = size(country_periods,1);
+Period = string(country_periods(:,1)) + "-" + string(country_periods(:,2));
+GDP = zeros(n_periods,1);
+Capital = zeros(n_periods,1);
+HumanCap = zeros(n_periods,1);
+TFP = zeros(n_periods,1);
 
-
-d_y_term_mean = mean(d_y_term(idx_all));
-
-d_ky_term_mean = mean(d_ky_term(idx_all));
-
-d_h_term_mean = mean(d_h_term(idx_all));
-
-d_A_term_mean = mean(d_A_term(idx_all));
-
-
-%COMPUTE MEANS (period 1970-1980)
-
-d_y_term_mean_70_80  = mean(d_y_term(idx_70_80));
-
-d_ky_term_mean_70_80 = mean(d_ky_term(idx_70_80));
-
-d_h_term_mean_70_80  = mean(d_h_term(idx_70_80));
-
-d_A_term_mean_70_80  = mean(d_A_term(idx_70_80));
-
-%COMPUTE MEANS (period 1980-1995)
-
-d_y_term_mean_80_95 = mean(d_y_term(idx_80_95));
-
-d_ky_term_mean_80_95 = mean(d_ky_term(idx_80_95));
-
-d_h_term_mean_80_95 = mean(d_h_term(idx_80_95));
-
-d_A_term_mean_80_95 = mean(d_A_term(idx_80_95));
-
-
-%COMPUTE MEANS (period 1995-2005)
-
-d_y_term_mean_95_05 = mean(d_y_term(idx_95_05));
-
-d_ky_term_mean_95_05 = mean(d_ky_term(idx_95_05));
-
-d_h_term_mean_95_05 = mean(d_h_term(idx_95_05));
-
-d_A_term_mean_95_05 = mean(d_A_term(idx_95_05));
-
-%COMPUTE MEANS (period 2005-2019)
-
-d_y_term_mean_05_19 = mean(d_y_term(idx_05_19));
-
-d_ky_term_mean_05_19 = mean(d_ky_term(idx_05_19));
-
-d_h_term_mean_05_19 = mean(d_h_term(idx_05_19));
-
-d_A_term_mean_05_19 = mean(d_A_term(idx_05_19));
-
-% SUMMARY
-
-Period          = ["1970-2019"     ;"1970-1980"          ;"1980-1995"          ;"1995-2005"          ;"2005-2019"];
-GDP             = [d_y_term_mean   ;d_y_term_mean_70_80  ;d_y_term_mean_80_95  ;d_y_term_mean_95_05  ;d_y_term_mean_05_19];
-Capital         = [d_ky_term_mean  ;d_ky_term_mean_70_80 ;d_ky_term_mean_80_95 ;d_ky_term_mean_95_05 ;d_ky_term_mean_05_19];
-HumanCap        = [d_h_term_mean   ;d_h_term_mean_70_80  ;d_h_term_mean_80_95  ;d_h_term_mean_95_05  ;d_h_term_mean_05_19];
-TFP             = [d_A_term_mean   ;d_A_term_mean_70_80  ;d_A_term_mean_80_95  ;d_A_term_mean_95_05  ;d_A_term_mean_05_19];
-
+for period_index = 1:n_periods
+    % Growth labelled t is the change from t-1 to t: [1970 1980]
+    % therefore averages changes labelled 1971,...,1980 (10 changes).
+    idx_period = year_sample > country_periods(period_index,1) ...
+        & year_sample <= country_periods(period_index,2);
+    GDP(period_index) = mean(d_y_term(idx_period));
+    Capital(period_index) = mean(d_ky_term(idx_period));
+    HumanCap(period_index) = mean(d_h_term(idx_period));
+    TFP(period_index) = mean(d_A_term(idx_period));
+end
 
 % Annual log changes in decimals (0.02 is about 2% per year).
 GROWTH_ACCOUNTING = table(Period,GDP,Capital,HumanCap,TFP)

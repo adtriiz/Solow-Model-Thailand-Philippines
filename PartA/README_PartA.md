@@ -15,6 +15,21 @@ folder reorganisation.
 | `data/data_GSE.xlsx` | Variable definitions, country codes and supplied data |
 | `outputs/` | Exported figures and CSV tables, included in Git |
 
+## Choosing periods for each country
+
+Edit `periods.PHL` (Philippines) and `periods.THA` (Thailand) near the top of
+`PartA_Solow.m`. Each row contains `[startYear endYear]`. The lists are independent
+and can contain different numbers of rows. The existing periods are the defaults;
+keep or remove the `1970 2019` row depending on whether you want a full-sample summary.
+
+For example, `1970 1985; 1985 2019` inside one country's brackets creates two
+rows for that country. Table labels and CSV exports update automatically when
+you rerun the script. Years must be integers within 1970-2019, with the start
+strictly before the end. A row `[1970 1980]` averages the ten annual changes
+from 1970 to 1980, so adjacent periods do not double-count a year's growth.
+These settings affect the historical growth table; forecast assumptions still
+use the full observed sample.
+
 ## Outputs
 
 Running the script saves the following files for each country. The prefix is
